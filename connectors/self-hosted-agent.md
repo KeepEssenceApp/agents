@@ -29,7 +29,7 @@
 | 在哪看 | 算接好的样子 |
 |---|---|
 | 你的 agent 这一边 | 运行它的程序报告已连接（示例会打印 `Connected` 和允许的步骤）。 |
-| KeepEssence 的「助手」 | 出现你起的名字，写着「定时型」和你在允许页上勾的步骤，状态是「还没来过」。名字出现，只说明你点过「允许」；它第一次真的来取过一次，状态才变成「某某时间来过」。 |
+| KeepEssence 的「助手」 | 出现你起的名字，写着「定时型」和你在允许页上勾的步骤，状态是「还没来过」。名字出现，只说明你点过「允许」；它第一次连上来，状态才变成「某某时间来过」。 |
 
 接好之后，到「谁做哪一步」里把它选作解读、每日摘要或精读的助手，核心才会把活分给它。
 
@@ -92,7 +92,7 @@
 | Where | What it looks like when it works |
 |---|---|
 | your agent | The program that runs it reports it is connected (the example prints `Connected` and the steps allowed). |
-| KeepEssence, the assistant list (Assistants → Assistants on the web, Assistants → Assistant on the iPhone) | A row appears with the name you gave it, marked "Scheduled" and the steps you ticked on the allow page, with the status "Has not come yet". The name appearing only means you pressed Allow; once it has really come for something, the status changes to when it came. |
+| KeepEssence, the assistant list (Assistants → Assistants on the web, Assistants → Assistant on the iPhone) | A row appears with the name you gave it, marked "Scheduled" and the steps you ticked on the allow page, with the status "Has not come yet". The name appearing only means you pressed Allow; once it has connected for the first time, the status changes to when it came. |
 
 Once connected, choose it under "Who does which step" for the analysis, the daily digest or the deep read; only then is work given to it.
 
