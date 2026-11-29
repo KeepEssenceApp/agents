@@ -29,7 +29,7 @@
 
 | 在哪看 | 算接好的样子 |
 |---|---|
-| ChatGPT 这一边 | 在 ChatGPT 里装好了 KeepEssence。开一个对话用到它，说「列出 KeepEssence 里最近值得深挖的条目」。它答复了，没有报错，也没有说连不上或要重新授权，这次调用就成功了；一条都没有也算成功。有几条，看深挖队列、最近一份每日摘要里值得深挖的，和已解读、还没进每日摘要的条目。 |
+| ChatGPT 这一边 | 在 ChatGPT 里装好了 KeepEssence。开一个对话用到它，说「列出 KeepEssence 里最近值得深挖的条目」。如果产品显示 KeepEssence 已成功返回候选列表，这次调用就成功了。返回空列表也算成功。只看到助手的文字答复时，这次调用仍未确认。有几条，看深挖队列、最近一份每日摘要里值得深挖的，和已解读、还没进每日摘要的条目。 |
 | KeepEssence 的「助手」 | 出现你起的名字，写着「对话型」和「深挖」，状态是「还没来过」。名字出现，只说明你点过「允许」；ChatGPT 第一次连上来，状态才变成「某某时间来过」，这只说明它连上过，不说明某一次调用成功。 |
 
 接好之后，要让「深挖」缺省找它：在「谁做哪一步」里把「缺省深挖助手」选成它。不选也行，点「深挖」时可以现选。
@@ -90,7 +90,7 @@
 
 | Where | What it looks like when it works |
 |---|---|
-| ChatGPT | KeepEssence is installed in ChatGPT. Use it in a conversation and say "List the items worth a deep dive in KeepEssence." If it answers without an error, and does not say it cannot connect or needs you to sign in again, the call worked, even when the list is empty. How many items there are depends on the deep-dive queue, what is worth a deep dive in the latest daily digest, and analysed items that are not in a daily digest yet. |
+| ChatGPT | KeepEssence is installed in ChatGPT. Use it in a conversation and say "List the items worth a deep dive in KeepEssence." If the product shows that KeepEssence returned a candidate list successfully, the call worked. An empty list counts. If all you see is the assistant's reply, the call is still unconfirmed. How many items there are depends on the deep-dive queue, what is worth a deep dive in the latest daily digest, and analysed items that are not in a daily digest yet. |
 | KeepEssence, the assistant list (Assistants → Assistants on the web, Assistants → Assistant on the iPhone) | A row appears with the name you gave it, marked "Chat" and "Deep dive", with the status "Has not come yet". The name appearing only means you pressed Allow; once ChatGPT has connected for the first time, the status changes to when it came, which only says it connected, not that a call worked. |
 
 Once connected, to make Deep dive look for it by default, choose it under "Who does which step" in the row for the default deep-dive assistant (the web calls it "Default assistant for a deep dive", the iPhone app "Default for deep dives"). You can also leave that and choose it when you press Deep dive.
