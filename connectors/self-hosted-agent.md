@@ -48,6 +48,7 @@
 | 允许页提示它已经不在了，或者打不开 | 授权请求放了几分钟没点，或已经用过。再运行一次它的连接命令（示例里是 `connect`）。在 KeepEssence 里没有什么要做的。 |
 | 你点了「拒绝」 | 你的 agent 不会连上。想接，再运行一次它的连接命令（示例里是 `connect`）。 |
 | 允许页说「这台设备不是管理档，不能允许助手接入」 | 换到管理档的设备或浏览器里登录，然后再运行一次它的连接命令（示例里是 `connect`）。 |
+| 你在手机上点了「允许」，但 agent 跑在另一台机器上（比如远端的聊天 Bot）；之后浏览器跳到一个打不开的地址，或者 Bot 让你把浏览器地址栏里的地址发给它 | `127.0.0.1`、`localhost` 这类回环地址指的是浏览器所在的那台设备自己，只在浏览器和 agent 在同一台设备上时能用。本仓库的示例也只在它运行的那台机器上听回调（[`oauth.ts` 第 181 行](../examples/scheduled-agent/src/oauth.ts#L181)，只监听 `127.0.0.1`），手机上的浏览器到不了它。请这个客户端的维护者改用手机能打开、由客户端自己接收的 HTTPS 回调：授权由客户端在后台做完，你在 KeepEssence 只需要点「允许」。跳转后的地址里带着授权码，不要发进聊天，也不要贴到别处；它只该在授权流程里用一次。怎样算接好，还是看上面「两头都看到才算接好」，而且两样都要有：它真的做成了一次你允许的工具调用；「助手」里它的状态写着这一次来的时间。Bot 只说「已连接」或「正在处理」，不算接好。待验证：手机和 agent 不在同一台设备的接法还没有接通过，下面「验证状态」里没有这一项。 |
 
 ## 验证状态
 
@@ -127,6 +128,7 @@ Once connected, choose it under "Who does which step" for the analysis, the dail
 | The allow page says it is no longer available, or does not open | The request sat for a few minutes, or was used already. Run its connect command again (`connect` in the example). There is nothing to do in KeepEssence. |
 | You pressed "Refuse" | Your agent does not connect. To connect, run its connect command again (`connect` in the example). |
 | The allow page says "This device does not have the Manage permission, so it cannot allow an assistant." | Sign in on a device or browser with the Manage permission, then run its connect command again (`connect` in the example). |
+| You pressed Allow on your phone, but the agent runs on another machine (a remote chat bot, for example); the browser then went to an address that does not open, or the bot asked you to send it the address in the browser's address bar | A loopback address (`127.0.0.1`, `localhost`) means the device the browser itself is on, so it works only when the browser and the agent are on the same device. This repository's example, too, listens for the callback only on the machine it runs on ([`oauth.ts`, line 181](../examples/scheduled-agent/src/oauth.ts#L181), which listens on `127.0.0.1` only), and a browser on a phone cannot reach it. Ask the maintainer of that client to use an HTTPS callback that your phone can open and that the client itself receives: the client then finishes the authorization in the background, and all you do in KeepEssence is press Allow. The address the browser went to carries the authorization code. Do not send it into the chat or paste it anywhere else; it is to be used once, inside the authorization. What counts as connected is still "it is connected when you see it at both ends" above, and both of these have to be there: one tool call for a step you allowed has actually succeeded, and its status in the assistant list shows when it came this time. A bot that only says "connected" or "working on it" is not connected. To be verified: connecting with the phone and the agent on two devices has not been done end to end yet, and it is not in "Status of the steps" below. |
 
 ## Status of the steps
 
