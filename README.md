@@ -12,7 +12,7 @@ Assistant integrations for KeepEssence: connector guides, plugins and self-hoste
 | 对话型 | Claude、ChatGPT、Gemini | 深挖 |
 | 定时型 | 自己部署的 agent、Muse | 解读、汇总、深挖 |
 
-助手经 MCP 取活、交回，用 OAuth 接入。接入地址对所有人相同：`https://keepessence.app/mcp`。核心内置的分派助手用同一份契约，没有后门；它的代码在 [core](https://github.com/KeepEssenceApp/core)。
+助手经 MCP 取活、交回，用 OAuth 接入：它自己发起，你在允许页上点「允许」，凭据由它自己管，不用复制粘贴。发起不了 OAuth、只能粘贴一行固定请求头的自己运行的 agent 另有一条备选的路，用接入凭据，见 [connectors/paste-only-agent.md](connectors/paste-only-agent.md)。接入地址对所有人相同：`https://keepessence.app/mcp`。核心内置的分派助手用同一份契约，没有后门；它的代码在 [core](https://github.com/KeepEssenceApp/core)。
 
 接入一只助手，就是同意把你存入的内容送到这只助手运行的地方。允许页上会写明是哪里。
 
@@ -20,7 +20,7 @@ Assistant integrations for KeepEssence: connector guides, plugins and self-hoste
 
 | 目录 | 内容 |
 |---|---|
-| [`connectors/`](connectors) | 各家产品的接入步骤，每个产品一页，中英文：Claude、ChatGPT、Gemini、自己部署的 agent、Muse（待验证） |
+| [`connectors/`](connectors) | 各家产品的接入步骤，每个产品一页，中英文：Claude、ChatGPT、Gemini、自己部署的 agent、Muse（待验证）；另有一页备选的路：只能粘贴请求头的 agent，用接入凭据 |
 | [`examples/scheduled-agent/`](examples/scheduled-agent) | 自己部署的定时型助手的最小示例：问活、认领、解读、汇总、精读、交回。Node 22 + TypeScript，拿去改 |
 | [`examples/chat-assistant-check/`](examples/chat-assistant-check) | 扮成一只对话型助手，验证深挖那几个工具是通的 |
 | [`plugins/`](plugins) | 给具体产品做的插件。现在是空的 |
@@ -76,7 +76,7 @@ npx tsx src/cli.ts run --every 15      # 每 15 分钟来一次；或者用 cron
 | `KEEPESSENCE_CONFIG_DIR` | 凭据文件放哪 | `~/.config/keepessence-agent` |
 | `KEEPESSENCE_NO_BROWSER` | 设了就只打印地址，不开浏览器 | 不设 |
 
-凭据文件是 `credentials-<主机>.json`，权限 0600，里面只有 OAuth 发下来的东西。没有固定凭据这条路。模型的凭据只从环境变量读，不写进任何文件。
+凭据文件是 `credentials-<主机>.json`，权限 0600，里面只有 OAuth 发下来的东西。这个示例只走 OAuth，不用接入凭据。模型的凭据只从环境变量读，不写进任何文件。
 
 ### 它每一轮做什么
 
