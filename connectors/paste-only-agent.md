@@ -47,6 +47,8 @@
 - 别把接入凭据写进会提交的文件、命令行、日志、截图或聊天。让你的 agent 从环境变量，或只有你能读的文件（权限 0600）里读它。下面的例子把它放在当前 shell 的一个普通变量 `ke_cred` 里，不导出，用完就清掉；例子里没有任何真的凭据。
 - 响应状态可以先用一个普通的请求看一下，不必经模型。在 bash 或 zsh 里分两步做。
 
+  如果这个 shell 开着命令跟踪（`set -x`，也叫 `xtrace`），先运行 `set +x` 关掉它，再做下面两步。不关的话，下面第二段里带接入凭据的请求头会显示在屏幕上，或写进跟踪日志。拿不准有没有开着，也先运行一次 `set +x`：没开着的时候它什么也不做。
+
   先单独运行这一行。它什么也不显示，在等你粘贴：粘贴接入凭据，回车。粘贴的内容不回显，也不进命令历史。
 
   ```
@@ -65,7 +67,7 @@
 
   打印 `200`，只说明这一次请求的响应状态是 200，还不算接通：接通要看到你的 agent 带着接入凭据、在你勾的步骤之内的一次工具调用成功返回，见下面「创建之后：两头都看到才算接好」。打印 `401`，是这只助手已经撤销，或粘贴时少了字。这几行只打印状态码。
 
-  接入凭据不回显，不进命令历史，也不进命令行参数和环境：它只在当前 shell 的这一个变量里，没有导出；请求头由 shell 自带的 `printf` 写好，从标准输入交给 curl（`-H @-`）；最后一行把变量清掉。`-H @-` 要 curl 7.55.0 或更新的版本，`curl --version` 能看到你的版本。
+  命令跟踪关着的时候，接入凭据不回显，不进命令历史，也不进命令行参数和环境：它只在当前 shell 的这一个变量里，没有导出；请求头由 shell 自带的 `printf` 写好，从标准输入交给 curl（`-H @-`）；最后一行把变量清掉。`-H @-` 要 curl 7.55.0 或更新的版本，`curl --version` 能看到你的版本。
 
   第一行要单独运行；接入凭据只在它等着的时候粘贴。别把两段一起粘贴，也别在第一行运行之前粘贴：那样接入凭据可能被当成一条命令，或被别的命令读走，显示在屏幕上，甚至留在命令历史里。
 - 给写 agent 的人：工具调用超出它的步骤时，HTTP 状态仍是 200，结果里 `isError` 是 `true`（`_meta.status` 是 403）；看成不成功要看 `isError`，不能只看状态码。撤销之后才是 HTTP 401。
@@ -150,6 +152,8 @@ There is no step that only reads: every step comes with a change.
 - Do not write the connect credential into a file that gets committed, a command line, a log, a screenshot or a chat. Have your agent read it from an environment variable, or from a file only you can read (mode 0600). The example below keeps it in one plain variable of the current shell, `ke_cred`, which is not exported and is cleared at the end; no example here holds a real credential.
 - The response status can be checked first with one plain request, without a model. Do it in bash or zsh, in two steps.
 
+  If command tracing is on in this shell (`set -x`, also called `xtrace`), run `set +x` to turn it off before the two steps below. If it stays on, the request header with the connect credential in it, from the second block below, is shown on the screen or written to the trace log. If you are not sure whether it is on, run `set +x` anyway: it does nothing when tracing is off.
+
   First run this line on its own. It shows nothing and waits for you: paste the connect credential, then press Enter. What you paste is not echoed and is not kept in the shell history.
 
   ```
@@ -168,7 +172,7 @@ There is no step that only reads: every step comes with a change.
 
   `200` tells you only that the response status of this one request is 200. It does not yet mean the agent is connected: for that you need to see one tool call within the steps you ticked, made by your agent with the connect credential, come back successfully; see "After creating it: it is connected when you see it at both ends" below. `401` means the assistant was revoked, or part of the credential was lost in pasting. These lines print the status only.
 
-  The connect credential is not echoed, is not kept in the shell history, and does not appear in command line arguments or in the environment: it stays in that one variable of the current shell, which is not exported; the shell's own `printf` writes the header line and hands it to curl on standard input (`-H @-`); the last line clears the variable. `-H @-` needs curl 7.55.0 or later; `curl --version` shows yours.
+  With command tracing off, the connect credential is not echoed, is not kept in the shell history, and does not appear in command line arguments or in the environment: it stays in that one variable of the current shell, which is not exported; the shell's own `printf` writes the header line and hands it to curl on standard input (`-H @-`); the last line clears the variable. `-H @-` needs curl 7.55.0 or later; `curl --version` shows yours.
 
   Run the first line on its own, and paste the connect credential only while it is waiting. Do not paste the two blocks together, and do not paste the connect credential before the first line is running: it may then be taken as a command, or read by another command, and be shown on the screen or even kept in the shell history.
 - For whoever writes the agent: a tool call outside its steps still has the HTTP status 200, with `isError` set to `true` in the result (`_meta.status` is 403); read `isError` to tell whether a call worked, not the status alone. Only after a revocation is the HTTP status 401.
