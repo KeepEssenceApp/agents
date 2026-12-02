@@ -8,13 +8,21 @@
 
 - **不接也能用。** 内置助手已经在做解读和每日摘要；要和助手聊着深挖，或要自己的定时助手，才需要接入。不想接，回 KeepEssence 原样用。
 - 接入地址：`https://keepessence.app/mcp`。所有人相同，不是凭据。
-- 接入只有一个动作：在 KeepEssence 的允许页上点「允许」。允许页上给这个助手起个名字，勾选它能干的步骤。
+- 接入只有一个动作：在 KeepEssence 的允许页上点「允许」。点几下就完，不复制、不粘贴任何凭据；凭据由你的 agent 自己接收、保存、续用。允许页上给这个助手起个名字，勾选它能干的步骤。
 - **接入之后，你存入的内容会被送到这只助手运行的地方。** 允许页上会写明是哪里；不想让内容去那里，就不要点「允许」。
 - 接好之后它出现在「助手设置」里，随时可以撤销，撤销立即生效。
 
 ## 适用账号、谁发起、地址粘贴到哪
 
-- 适用账号：你自己运行的定时 agent，支持 MCP 的 Streamable HTTP 和 OAuth，能在它的 MCP 配置里加远程服务器。
+- 适用账号：你自己运行的定时 agent，支持 MCP 的 Streamable HTTP 和 OAuth，能在它的 MCP 配置里加远程服务器。自己运行的 agent 首选这条路。
+- 对话型的自己运行的 agent 也走这条路，只勾「深挖」。
+- 判断顺序：先看它支不支持 OAuth：支持就走允许页；只能填固定请求头才用接入凭据，见 [只能粘贴请求头的 agent](paste-only-agent.md)。
+- 走这条路，它那一边要会这五样（都由它自己做，不用你动手）：
+  - 发现：不带凭据调接入地址会收到 401，回应头 `WWW-Authenticate` 指向资源元数据，从那里找到授权服务器；
+  - 登记：动态注册，或用客户端元数据文档（拿一个 https 地址当它的标识）。不需要事先在 KeepEssence 登记；
+  - 授权码加 PKCE，只认 S256；
+  - 回调地址是这三种写法之一：https 地址；本机的 http（`localhost`、`127.0.0.1`、`[::1]`）；应用自己的 scheme；
+  - 自己保存凭据，到期自己续。刷新凭据每用一次就换新的；旧的再用一次，这只助手的凭据全部收回，要重新授权。
 - 谁发起：它自己，由运行它的程序发起，不是在 KeepEssence 里点。示例里是 `connect` 命令。
 - 地址粘贴到：它的远程 MCP 服务器配置里的 URL（示例里是环境变量 `KEEPESSENCE_MCP_URL`）。
 
@@ -43,11 +51,11 @@
 
 ## 验证状态
 
-没有用真实账号接通过：QA 只在隔离环境用模拟客户端验过 KeepEssence 一侧的允许页、回调和列表。上面的步骤出自该产品的官方说明或本仓库的示例，界面上不写「已验证」。
+没有用真实账号接通过：QA 只在隔离环境用模拟客户端验过 KeepEssence 一侧的允许页、回调和列表。上面的步骤出自该产品的官方说明或本仓库的示例，界面上不写「已验证」。一个 agent 支持不支持这条路，只看证据：它自己实际走完授权，并有一次成功的调用；另有三样分开看：进程完全退出再启动后接着用、满 60 分钟访问凭据过期后接着用、撤销后访问凭据和刷新凭据都被拒。
 
 ## 限制
 
-- 不提供固定凭据（API key、Bearer token）这条路，只有 OAuth。授权一次之后凭据自动续期，不需要你再经手。
+- 这一页走的是 OAuth：授权一次之后凭据自动续期，不需要你再经手。发起不了 OAuth、只能粘贴一行固定请求头的 agent 另有一条备选的路，见 [只能粘贴请求头的 agent](paste-only-agent.md)。
 - 「有没有活」可以用一个普通的 HTTP 请求问（`GET /v1/assistant/work`），不必经模型。
 - 一次认领最多 10 份，30 分钟没交回自动放回。
 - 解读、每日摘要、精读报告都按字段交回，超出字段上限的不收。上限见 [契约](../contract/openapi.yaml)。
@@ -71,13 +79,21 @@
 
 - **You can use KeepEssence without connecting anything.** The built-in assistant already does the analysis and the daily digest. Connect one only to talk a deep dive through with an assistant, or to have a scheduled assistant of your own. If you do not want to, go back to KeepEssence and carry on as it is.
 - Connect address: `https://keepessence.app/mcp`. It is the same for everyone and is not a credential.
-- Connecting is one action: pressing Allow on the KeepEssence allow page. On that page you name the assistant and tick the steps it may do.
+- Connecting is one action: pressing Allow on the KeepEssence allow page. A few clicks, with no credential to copy or paste; your agent receives, keeps and renews its own credential. On that page you name the assistant and tick the steps it may do.
 - **Once connected, what you save is sent to where this assistant runs.** The allow page says where that is; if you do not want your content to go there, do not press Allow.
 - After that it is listed in Assistants, where you can revoke it at any time. Revoking takes effect at once.
 
 ## Which account, who starts it, where the address goes
 
-- Works with: a scheduled agent you run yourself; it supports MCP over Streamable HTTP and OAuth, and its MCP configuration can take a remote server.
+- Works with: a scheduled agent you run yourself; it supports MCP over Streamable HTTP and OAuth, and its MCP configuration can take a remote server. This is the first choice for an agent you run yourself.
+- A chat agent you run yourself takes this way too, with only Deep dive ticked.
+- The order to decide in: first see whether it supports OAuth. If it does, use the allow page; only an agent that can only be given a fixed request header uses a connect credential, see [An agent that can only be given a fixed header](paste-only-agent.md).
+- For this way, the agent's side has to be able to do five things (all by itself, with nothing for you to do):
+  - discovery: a call to the connect address without a credential is answered 401, and the `WWW-Authenticate` header points at the resource metadata, which names the authorization server;
+  - registration: dynamic registration, or a client metadata document (an https address as its identifier). Nothing has to be registered with KeepEssence beforehand;
+  - the authorization code with PKCE, S256 only;
+  - a callback address in one of three forms: an https address; http on this machine (`localhost`, `127.0.0.1`, `[::1]`); the application's own scheme;
+  - keeping its credential and renewing it when it expires. The refresh credential is replaced each time it is used; using an old one again withdraws every credential of this assistant, and it has to be allowed again.
 - Who starts it: the agent itself, started by the program that runs it, not by a press in KeepEssence. The example uses the `connect` command.
 - Paste the address into: the URL in its remote MCP server configuration (the example reads the environment variable `KEEPESSENCE_MCP_URL`).
 
@@ -106,11 +122,11 @@ Once connected, choose it under "Who does which step" for the analysis, the dail
 
 ## Status of the steps
 
-Not connected with a real account: QA checked only KeepEssence's side (the allow page, the callback and the list) in isolation with a simulated client. The steps above come from the product's own documentation or from this repository's example; the interface never says "verified".
+Not connected with a real account: QA checked only KeepEssence's side (the allow page, the callback and the list) in isolation with a simulated client. The steps above come from the product's own documentation or from this repository's example; the interface never says "verified". Whether an agent supports this way is shown only by evidence: the agent itself completing the authorization and making one successful call; three more things are looked at apart: going on after its process fully quits and starts again, going on after 60 minutes when the access credential has expired, and both the access and the refresh credential being refused after a revocation.
 
 ## Limits
 
-- There is no fixed credential (API key, bearer token), only OAuth. After the one approval the credential renews itself and you never handle it again.
+- This page is the OAuth way: after the one approval the credential renews itself and you never handle it again. An agent that cannot start OAuth and can only be given one fixed request header has a fallback, see [An agent that can only be given a fixed header](paste-only-agent.md).
 - "Is there work" can be asked with a plain HTTP request (`GET /v1/assistant/work`), without a model.
 - A claim holds at most 10 pieces and is put back after 30 minutes if nothing is handed back.
 - Analyses, daily digests and deep-read reports are handed back as fields; anything over a field's limit is refused. The limits are in the [contract](../contract/openapi.yaml).
