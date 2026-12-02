@@ -51,7 +51,15 @@
 
 ## 验证状态
 
-没有用真实账号接通过：QA 只在隔离环境用模拟客户端验过 KeepEssence 一侧的允许页、回调和列表。上面的步骤出自该产品的官方说明或本仓库的示例，界面上不写「已验证」。一个 agent 支持不支持这条路，只看证据：它自己实际走完授权，并有一次成功的调用；另有三样分开看：进程完全退出再启动后接着用、满 60 分钟访问凭据过期后接着用、撤销后访问凭据和刷新凭据都被拒。
+界面上不写「已验证」。没有哪一个真实账号的产品接通过；验过的都是用官方 MCP SDK 写的客户端，分三段，范围各不相同：
+
+| 在哪、什么时候 | 用什么 | 验到的 |
+|---|---|---|
+| 生产，2026-11-25 | 官方 MCP SDK 的客户端 | 发现、动态注册、PKCE、刷新轮换 |
+| 本机，2026-12-02：隔离的本机核心和独立的数据库，不是生产 | 用官方 MCP SDK 写的独立客户端，浏览器里实点「允许」和撤销 | 只填接入地址就连上，没有复制过凭据；三次调用成功；进程完全退出再启动后接着用；把本机核心的时钟拨过一小时后自己续上；撤销后访问凭据被拒、刷新凭据换不到新的；两个账号互相看不到、也撤销不了对方的助手 |
+| 还没做 | 生产上的独立兼容客户端 | 把上面这一整条在生产上走一遍，含真的过满 60 分钟之后的续用 |
+
+上面的步骤出自本仓库的示例。一个具体的 agent 支持不支持这条路，只看证据：它自己实际走完授权，并有一次成功的调用；进程完全退出再启动后接着用、满 60 分钟访问凭据过期后接着用、撤销后访问凭据和刷新凭据都被拒，这三样分开看，各写各是在哪验的。
 
 ## 限制
 
@@ -122,7 +130,15 @@ Once connected, choose it under "Who does which step" for the analysis, the dail
 
 ## Status of the steps
 
-Not connected with a real account: QA checked only KeepEssence's side (the allow page, the callback and the list) in isolation with a simulated client. The steps above come from the product's own documentation or from this repository's example; the interface never says "verified". Whether an agent supports this way is shown only by evidence: the agent itself completing the authorization and making one successful call; three more things are looked at apart: going on after its process fully quits and starts again, going on after 60 minutes when the access credential has expired, and both the access and the refresh credential being refused after a revocation.
+The interface never says "verified". No product has been connected with a real account; what was checked was done with clients written with the official MCP SDK, in three parts of different reach:
+
+| Where and when | With what | What was checked |
+|---|---|---|
+| Production, 2026-11-25 | a client of the official MCP SDK | discovery, dynamic registration, PKCE, refresh rotation |
+| A local machine, 2026-12-02: an isolated local core with a database of its own, not production | an independent client written with the official MCP SDK, with Allow and the revocation pressed in a browser | connecting with the connect address alone, with no credential copied; three successful calls; going on after the process fully quit and started again; renewing by itself after the local core's clock was moved past one hour; after a revocation the access credential refused and the refresh credential given nothing new; two accounts unable to see or revoke each other's assistant |
+| Not done yet | an independent compatible client in production | the whole of the above in production, including going on after 60 minutes have really passed |
+
+The steps above come from this repository's example. Whether a particular agent supports this way is shown only by evidence: the agent itself completing the authorization and making one successful call. Going on after its process fully quits and starts again, going on after 60 minutes when the access credential has expired, and both the access and the refresh credential being refused after a revocation are looked at apart, each with where it was checked.
 
 ## Limits
 
