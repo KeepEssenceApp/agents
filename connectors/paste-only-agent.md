@@ -44,19 +44,30 @@
 ## 放进配置的时候
 
 - 请求头是一行：名字 `Authorization`，值是 `Bearer`、一个空格、再接这条接入凭据。
-- 别把接入凭据写进会提交的文件、命令行、日志、截图或聊天。让你的 agent 从环境变量，或只有你能读的文件（权限 0600）里读它。下面的例子里它叫 `KEEPESSENCE_CONNECT_CREDENTIAL`；例子里没有任何真的凭据。
-- 通不通，用一个普通的请求就能看，不必经模型：
+- 别把接入凭据写进会提交的文件、命令行、日志、截图或聊天。让你的 agent 从环境变量，或只有你能读的文件（权限 0600）里读它。下面的例子把它放在当前 shell 的一个普通变量 `ke_cred` 里，不导出，用完就清掉；例子里没有任何真的凭据。
+- 响应状态可以先用一个普通的请求看一下，不必经模型。在 bash 或 zsh 里分两步做。
+
+  先单独运行这一行。它什么也不显示，在等你粘贴：粘贴接入凭据，回车。粘贴的内容不回显，也不进命令历史。
 
   ```
-  read -rs KEEPESSENCE_CONNECT_CREDENTIAL    # 粘贴后回车：不回显，不进命令历史
-  export KEEPESSENCE_CONNECT_CREDENTIAL
-  curl -sS -o /dev/null -w '%{http_code}\n' https://keepessence.app/mcp \
-    -H "Authorization: Bearer $KEEPESSENCE_CONNECT_CREDENTIAL" \
-    -H 'Content-Type: application/json' \
-    -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"1"}}}'
+  IFS= read -rs ke_cred
   ```
 
-  打印 `200` 是通了；`401` 是这只助手已经撤销，或粘贴时少了字。这条命令只打印状态码，不打印凭据。
+  再运行这几行：
+
+  ```
+  printf 'Authorization: Bearer %s\n' "$ke_cred" |
+    curl -sS -o /dev/null -w '%{http_code}\n' https://keepessence.app/mcp \
+      -H @- -H 'Content-Type: application/json' \
+      -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"1"}}}'
+  unset ke_cred
+  ```
+
+  打印 `200`，只说明这一次请求的响应状态是 200，还不算接通：接通要看到你的 agent 带着接入凭据、在你勾的步骤之内的一次工具调用成功返回，见下面「创建之后：两头都看到才算接好」。打印 `401`，是这只助手已经撤销，或粘贴时少了字。这几行只打印状态码。
+
+  接入凭据不回显，不进命令历史，也不进命令行参数和环境：它只在当前 shell 的这一个变量里，没有导出；请求头由 shell 自带的 `printf` 写好，从标准输入交给 curl（`-H @-`）；最后一行把变量清掉。`-H @-` 要 curl 7.55.0 或更新的版本，`curl --version` 能看到你的版本。
+
+  第一行要单独运行；接入凭据只在它等着的时候粘贴。别把两段一起粘贴，也别在第一行运行之前粘贴：那样接入凭据可能被当成一条命令，或被别的命令读走，显示在屏幕上，甚至留在命令历史里。
 - 给写 agent 的人：工具调用超出它的步骤时，HTTP 状态仍是 200，结果里 `isError` 是 `true`（`_meta.status` 是 403）；看成不成功要看 `isError`，不能只看状态码。撤销之后才是 HTTP 401。
 
 ## 创建之后：两头都看到才算接好
@@ -136,19 +147,30 @@ There is no step that only reads: every step comes with a change.
 ## When you put it in the configuration
 
 - The request header is one line: the name `Authorization`, the value `Bearer`, one space, then this connect credential.
-- Do not write the connect credential into a file that gets committed, a command line, a log, a screenshot or a chat. Have your agent read it from an environment variable, or from a file only you can read (mode 0600). The example below calls it `KEEPESSENCE_CONNECT_CREDENTIAL`; no example here holds a real credential.
-- Whether it works can be seen with one plain request, without a model:
+- Do not write the connect credential into a file that gets committed, a command line, a log, a screenshot or a chat. Have your agent read it from an environment variable, or from a file only you can read (mode 0600). The example below keeps it in one plain variable of the current shell, `ke_cred`, which is not exported and is cleared at the end; no example here holds a real credential.
+- The response status can be checked first with one plain request, without a model. Do it in bash or zsh, in two steps.
+
+  First run this line on its own. It shows nothing and waits for you: paste the connect credential, then press Enter. What you paste is not echoed and is not kept in the shell history.
 
   ```
-  read -rs KEEPESSENCE_CONNECT_CREDENTIAL    # paste, then Enter: not echoed, not kept in the shell history
-  export KEEPESSENCE_CONNECT_CREDENTIAL
-  curl -sS -o /dev/null -w '%{http_code}\n' https://keepessence.app/mcp \
-    -H "Authorization: Bearer $KEEPESSENCE_CONNECT_CREDENTIAL" \
-    -H 'Content-Type: application/json' \
-    -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"1"}}}'
+  IFS= read -rs ke_cred
   ```
 
-  `200` means it works; `401` means the assistant was revoked, or part of the credential was lost in pasting. The command prints the status only, never the credential.
+  Then run these lines:
+
+  ```
+  printf 'Authorization: Bearer %s\n' "$ke_cred" |
+    curl -sS -o /dev/null -w '%{http_code}\n' https://keepessence.app/mcp \
+      -H @- -H 'Content-Type: application/json' \
+      -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"1"}}}'
+  unset ke_cred
+  ```
+
+  `200` tells you only that the response status of this one request is 200. It does not yet mean the agent is connected: for that you need to see one tool call within the steps you ticked, made by your agent with the connect credential, come back successfully; see "After creating it: it is connected when you see it at both ends" below. `401` means the assistant was revoked, or part of the credential was lost in pasting. These lines print the status only.
+
+  The connect credential is not echoed, is not kept in the shell history, and does not appear in command line arguments or in the environment: it stays in that one variable of the current shell, which is not exported; the shell's own `printf` writes the header line and hands it to curl on standard input (`-H @-`); the last line clears the variable. `-H @-` needs curl 7.55.0 or later; `curl --version` shows yours.
+
+  Run the first line on its own, and paste the connect credential only while it is waiting. Do not paste the two blocks together, and do not paste the connect credential before the first line is running: it may then be taken as a command, or read by another command, and be shown on the screen or even kept in the shell history.
 - For whoever writes the agent: a tool call outside its steps still has the HTTP status 200, with `isError` set to `true` in the result (`_meta.status` is 403); read `isError` to tell whether a call worked, not the status alone. Only after a revocation is the HTTP status 401.
 
 ## After creating it: it is connected when you see it at both ends
